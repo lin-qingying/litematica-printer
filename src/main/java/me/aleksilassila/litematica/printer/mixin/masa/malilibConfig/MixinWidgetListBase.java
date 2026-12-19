@@ -19,6 +19,7 @@ import java.util.List;
 
 @Mixin(WidgetListBase.class)
 public abstract class MixinWidgetListBase<TYPE, WIDGET extends WidgetListEntryBase<TYPE>> {
+    //#if MC < 260400
     @Shadow
     protected final List<TYPE> listContents = new ArrayList<>();
     @Shadow
@@ -28,8 +29,11 @@ public abstract class MixinWidgetListBase<TYPE, WIDGET extends WidgetListEntryBa
     @Shadow
     protected int maxVisibleBrowserEntries;
 
+    //#endif
+
     @WrapOperation(method = "reCreateListEntryWidgets", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/gui/widgets/WidgetListBase;createListEntryWidgetIfSpace(IIIII)Lfi/dy/masa/malilib/gui/widgets/WidgetListEntryBase;"))
     private WIDGET onReCreateListEntryWidgets(WidgetListBase instance, int x, int y, int listIndex, int usableHeight, int usedHeight, Operation<WIDGET> original) {
+        //#if MC < 260400
         if(!(instance instanceof WidgetListConfigOptions)) return original.call(instance, x, y, listIndex, usableHeight, usedHeight);
         this.listContents.clear();
         Collection<TYPE> entries = this.getAllEntries();
@@ -55,8 +59,16 @@ public abstract class MixinWidgetListBase<TYPE, WIDGET extends WidgetListEntryBa
             y += widget.getHeight();
         }
         return null;
+        //#else
+        //$$ // MaLiLib registers each entry with its container and tracks the active widgets.
+        //$$ if (instance instanceof WidgetListConfigOptions) {
+        //$$     x += SuperConfig.superConfigMap.getOrDefault(listIndex, 0);
+        //$$ }
+        //$$ return original.call(instance, x, y, listIndex, usableHeight, usedHeight);
+        //#endif
     }
 
+    //#if MC < 260400
     @Shadow
     protected abstract void refreshBrowserEntries();
 
@@ -80,4 +92,5 @@ public abstract class MixinWidgetListBase<TYPE, WIDGET extends WidgetListEntryBa
 
     @Shadow
     protected abstract WIDGET createListEntryWidgetIfSpace(int x, int y, int listIndex, int usableHeight, int usedHeight);
+    //#endif
 }
