@@ -145,7 +145,7 @@ def mod_dependencies = [
         ["maven.modrinth:malilib", "malilib", 1],
         ["maven.modrinth:item-scroller", "item_scrolle", 1],
         ["maven.modrinth:tweakeroo", "tweakeroo", 1],
-        ["maven.modrinth:litematica", "litematica", 1],
+        [mcVersion >= 260400 ? "maven.modrinth:bEpr0Arc" : "maven.modrinth:litematica", "litematica", 1],
         [(mcVersion >= 260400 ? "maven.modrinth:TQTTVgYE" : (mcVersion > 12004 ? "curse.maven:carpet-349239" : "maven.modrinth:carpet")), "carpet", mcVersion < 260100 ? 1 : 4],
         [getQuiShulkerBox(), "quick_shulker", mcVersion == 12006 ? 6 : (mcVersion >= 260400 ? 0 : 10),"*"],
         ["net.kyrptonaught:kyrptconfig", "kyrptconfig", mcVersion > 12004 ? 0 : 1],
