@@ -57,28 +57,27 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund --no-save @actions/artifact@6.3.1
 
       - name: Upload each mod as a downloadable JAR
-        working-directory: ${{ runner.temp }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { DefaultArtifactClient } from '@actions/artifact'
-          import { globSync, readdirSync } from 'node:fs'
-          import { join } from 'node:path'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { join } = require('node:path')
+            const { globSync, readdirSync } = require('node:fs')
+            const { DefaultArtifactClient } = require(join(process.env.RUNNER_TEMP, 'node_modules/@actions/artifact'))
 
-          const root = process.env.GITHUB_WORKSPACE
-          const modules = globSync('versions/*/gradle.properties', { cwd: root })
-            .map(file => file.split('/')[1])
-          if (!modules.length) throw new Error('No Minecraft versions found')
+            const root = process.env.GITHUB_WORKSPACE
+            const modules = globSync('versions/*/gradle.properties', { cwd: root })
+              .map(file => file.split('/')[1])
+            if (!modules.length) throw new Error('No Minecraft versions found')
 
-          const client = new DefaultArtifactClient()
-          for (const dir of [...modules.map(v => 'versions/' + v), 'fabricWrapper']) {
-            const libs = join(root, dir, 'build/libs')
-            const jars = readdirSync(libs).filter(f => f.endsWith('.jar') && !f.endsWith('-sources.jar'))
-            if (jars.length !== 1) throw new Error(dir + ': expected one mod JAR, found ' + jars.length)
-            const [jar] = jars
-            console.log(dir, jar)
-            await client.uploadArtifact(jar, [join(libs, jar)], libs, {
-              skipArchive: true,
-              retentionDays: 30
-            })
-          }
-          NODE
+            const client = new DefaultArtifactClient()
+            for (const dir of [...modules.map(v => 'versions/' + v), 'fabricWrapper']) {
+              const libs = join(root, dir, 'build/libs')
+              const jars = readdirSync(libs).filter(f => f.endsWith('.jar') && !f.endsWith('-sources.jar'))
+              if (jars.length !== 1) throw new Error(dir + ': expected one mod JAR, found ' + jars.length)
+              const [jar] = jars
+              console.log(dir, jar)
+              await client.uploadArtifact(jar, [join(libs, jar)], libs, {
+                skipArchive: true,
+                retentionDays: 30
+              })
+            }
