@@ -63,7 +63,14 @@ public class SuperConfig extends ConfigBoolean {
         SuperConfig copyConfig = SuperConfig.config;
         SuperConfig.config = null;
         copyConfig.expandButton = new ButtonGeneric(x, y, 20, 20, null, copyConfig.icon);
-        copyConfig.expandButton.setActionListener((buttonGeneric, i) -> copyConfig.handleExpandButtonAction());
+        //#if MC < 260400
+        copyConfig.expandButton.setActionListener((buttonGeneric, i) -> copyConfig.switchExpand());
+        //#else
+//$$ copyConfig.expandButton.setActionListener((buttonGeneric, i) -> {
+//$$     copyConfig.switchExpand();
+//$$     return true;
+//$$ });
+        //#endif
         ((WidgetContainerAccess) widgetContainer).invoker_addWidget(copyConfig.expandButton);
     }
 }

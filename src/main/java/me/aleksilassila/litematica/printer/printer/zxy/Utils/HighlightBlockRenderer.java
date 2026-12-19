@@ -45,22 +45,6 @@ import static me.aleksilassila.litematica.printer.printer.zxy.Utils.ZxyUtils.cli
 
 
 public class HighlightBlockRenderer implements IRenderer {
-    //#if MC > 12104
-    @SuppressWarnings("unchecked")
-    private static <T> T getHighlightPipeline() {
-        try {
-            java.lang.reflect.Field field;
-            try {
-                field = MaLiLibPipelines.class.getField("POSITION_COLOR_TRANSLUCENT_DEPTH_MASK");
-            } catch (NoSuchFieldException ignored) {
-                field = MaLiLibPipelines.class.getField("POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH");
-            }
-            return (T) field.get(null);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("MaLiLib does not expose a compatible translucent highlight pipeline", e);
-        }
-    }
-    //#endif
     public static HighlightBlockRenderer instance = new HighlightBlockRenderer();
     public record HighlightTheProject(ConfigColor color4f, Set<BlockPos> pos){}
     public static Map<String,HighlightTheProject> highlightTheProjectMap = new HashMap<>();
@@ -125,11 +109,15 @@ public class HighlightBlockRenderer implements IRenderer {
                 //#if MC == 12105
                 //$$ RenderContext ctx = new RenderContext(MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_DEPTH_MASK, BufferUsage.STATIC_WRITE);
                 //#else
-                RenderContext ctx = new RenderContext(() -> threadName ,getHighlightPipeline()
+                                //#if MC < 260400
+                RenderContext ctx = new RenderContext(() -> threadName ,MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_DEPTH_MASK
                         //#if MC > 260100
                         ,0
                         //#endif
                 );
+                //#else
+//$$ RenderContext ctx = new RenderContext(() -> threadName ,MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH,0);
+                //#endif
                 //#endif
             BufferBuilder buffer = ctx.getBuilder();
             //#else
