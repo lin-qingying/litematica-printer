@@ -109,7 +109,7 @@ public class HighlightBlockRenderer implements IRenderer {
                 //#if MC == 12105
                 //$$ RenderContext ctx = new RenderContext(MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_DEPTH_MASK, BufferUsage.STATIC_WRITE);
                 //#else
-                                //#if MC < 260400
+                //#if MC < 260400
                 RenderContext ctx = new RenderContext(() -> threadName ,MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_DEPTH_MASK
                         //#if MC > 260100
                         ,0
