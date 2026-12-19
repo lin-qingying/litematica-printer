@@ -224,7 +224,8 @@ dependencies {
             def downloadVersion = "v${project.property("${id}")}"
             def dependencyFiles = downloadMods(dependencyNotation, downloadVersion)
             if (dependencyFiles.isEmpty()) return
-            autoImplementation files(dependencyFiles)
+            if (useMappings) autoImplementation files(dependencyFiles)
+            else modImplementation files(dependencyFiles)
         }
     }
     // Uncomment the following line to enable the deprecated Fabric API modules.
