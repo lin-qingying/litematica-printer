@@ -30,9 +30,7 @@ import red.jackf.chesttracker.impl.memory.MemoryBankImpl;
 import red.jackf.chesttracker.impl.memory.metadata.Metadata;
 import red.jackf.chesttracker.impl.storage.ConnectionSettings;
 import red.jackf.chesttracker.impl.storage.Storage;
-//#if MC < 260100
-import red.jackf.jackfredlib.client.api.gps.Coordinate;
-//#endif
+
 import red.jackf.whereisit.api.SearchRequest;
 import red.jackf.whereisit.api.search.ConnectedBlocksGrabber;
 
@@ -126,7 +124,6 @@ public class MemoryUtils {
             save(sc , memoryBank);
         Printer.printerMemorySync = false;
     }
-    //#if MC >= 260100
     private static Optional<?> getCurrentCoordinate() {
         try {
             Class<?> coordinateType = Class.forName("red.jackf.jackfredlib.client.api.gps.Coordinate");
@@ -144,24 +141,13 @@ public class MemoryUtils {
             throw new IllegalStateException("Unable to read JackFredLib coordinate " + methodName, e);
         }
     }
-    //#endif
 
     public static void createPrinterMemory(){
-        //#if MC >= 260100
         Optional<?> current = getCurrentCoordinate();
-        //#else
-        Optional<Coordinate> current = Coordinate.getCurrent();
-        //#endif
         if (current.isPresent()) {
-            //#if MC >= 260100
             Object coordinate = current.get();
             String coordinateId = coordinateValue(coordinate, "id");
             String coordinateName = coordinateValue(coordinate, "userFriendlyName");
-            //#else
-            Coordinate coordinate = current.get();
-            String coordinateId = coordinate.id();
-            String coordinateName = coordinate.userFriendlyName();
-            //#endif
             String s1 = coordinateId + "-printer";
 
             ConnectionSettings orCreate = ConnectionSettings.getOrCreate(s1);
