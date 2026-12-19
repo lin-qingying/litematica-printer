@@ -47,13 +47,38 @@ jobs:
           GITHUB_USERNAME: ${{ secrets.GIT_USERNAME || github.actor }}
           GITHUB_TOKEN: ${{ secrets.GIT_TOKEN || github.token }}
 
-      - name: Upload mod jars to Actions
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-node@v6
         with:
-          name: litematica-printer-all-mods-${{ github.run_number }}
-          path: |
-            versions/**/build/libs/*.jar
-            fabricWrapper/build/libs/*.jar
-            !**/*-sources.jar
-          if-no-files-found: error
-          retention-days: 30
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install GitHub Actions artifact client
+        working-directory: ${{ runner.temp }}
+        run: npm install --ignore-scripts --no-audit --no-fund --no-save @actions/artifact@6.3.1
+
+      - name: Upload each mod as a downloadable JAR
+        working-directory: ${{ runner.temp }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { DefaultArtifactClient } from '@actions/artifact'
+          import { globSync, readdirSync } from 'node:fs'
+          import { join } from 'node:path'
+
+          const root = process.env.GITHUB_WORKSPACE
+          const modules = globSync('versions/*/gradle.properties', { cwd: root })
+            .map(file => file.split('/')[1])
+          if (!modules.length) throw new Error('No Minecraft versions found')
+
+          const client = new DefaultArtifactClient()
+          for (const dir of [...modules.map(v => 'versions/' + v), 'fabricWrapper']) {
+            const libs = join(root, dir, 'build/libs')
+            const jars = readdirSync(libs).filter(f => f.endsWith('.jar') && !f.endsWith('-sources.jar'))
+            if (jars.length !== 1) throw new Error(dir + ': expected one mod JAR, found ' + jars.length)
+            const [jar] = jars
+            console.log(dir, jar)
+            await client.uploadArtifact(jar, [join(libs, jar)], libs, {
+              skipArchive: true,
+              retentionDays: 30
+            })
+          }
+          NODE
