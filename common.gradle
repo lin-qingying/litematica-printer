@@ -154,7 +154,7 @@ def mod_dependencies = [
         ["maven.modrinth:chest-tracker" + (mcVersion >= 12106 ? "-port" : ""), "chesttracker", getChestTrackerCompatibility()],
         ["maven.modrinth:where-is-it" + (mcVersion >= 12106 ? "-port" : ""), "whereisit", getChestTrackerCompatibility()],
 //        [(mcVersion >= 12106 ? "red.jackf:whereisit" : "maven.modrinth:where-is-it"), "whereisit", 1],
-        ["red.jackf.jackfredlib:jackfredlib", "jackfredlib", mcVersion >= 12001 ? getChestTrackerCompatibility() : 0],
+        [mcVersion >= 12106 ? "ponuing/JackFredLib" : "red.jackf.jackfredlib:jackfredlib", "jackfredlib", mcVersion >= 12106 ? 6 : (mcVersion >= 12001 ? getChestTrackerCompatibility() : 0)],
         ["com.blamejared.searchables", "searchables", mcVersion >= 12001 ? getChestTrackerCompatibility() : 0],
         ["maven.modrinth:modmenu", "modmenu", 1],
         ["maven.modrinth:cloth-config", "cloth_config", mcVersion < 12001 ? 1 : 0],
@@ -215,7 +215,9 @@ dependencies {
         } else if (mode == 5) {
             autoImplementation files(dependencyNotation)
         } else if (mode == 6){
-            def file = downloadMod(dependencyNotation, "${project.property("${id}")}")
+            def downloadVersion = "${project.property("${id}")}"
+            if (id == "jackfredlib") downloadVersion = "v${downloadVersion}"
+            def file = downloadMod(dependencyNotation, downloadVersion)
             if (file == null) return
             autoImplementation files(file)
         }
@@ -265,13 +267,14 @@ def downloadMod(String repo, String version) {
     def jarAsset = assets.find {
         it.name.endsWith('.jar') &&
                 !it.name.contains('-sources') &&
+                !it.name.contains('-javadoc') &&
                 it.name.contains(minecraftVersion)
     }
 
     // 如果找不到匹配版本的，可改为抛出异常或使用第一个非源码 jar
     if (!jarAsset) {
         println "警告：未找到包含 MC 版本" +minecraftVersion+ "的 jar，将使用第一个非源码 jar"
-        jarAsset = assets.find { it.name.endsWith('.jar') && !it.name.contains('-sources') }
+        jarAsset = assets.find { it.name.endsWith('.jar') && !it.name.contains('-sources') && !it.name.contains('-javadoc') }
     }
 
     if (!jarAsset) throw new GradleException("No jar found")
