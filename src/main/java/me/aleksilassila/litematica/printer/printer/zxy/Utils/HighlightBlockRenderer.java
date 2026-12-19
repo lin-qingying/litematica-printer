@@ -45,6 +45,7 @@ import static me.aleksilassila.litematica.printer.printer.zxy.Utils.ZxyUtils.cli
 
 
 public class HighlightBlockRenderer implements IRenderer {
+    //#if MC > 12104
     @SuppressWarnings("unchecked")
     private static <T> T getHighlightPipeline() {
         try {
@@ -59,6 +60,7 @@ public class HighlightBlockRenderer implements IRenderer {
             throw new IllegalStateException("MaLiLib does not expose a compatible translucent highlight pipeline", e);
         }
     }
+    //#endif
     public static HighlightBlockRenderer instance = new HighlightBlockRenderer();
     public record HighlightTheProject(ConfigColor color4f, Set<BlockPos> pos){}
     public static Map<String,HighlightTheProject> highlightTheProjectMap = new HashMap<>();
