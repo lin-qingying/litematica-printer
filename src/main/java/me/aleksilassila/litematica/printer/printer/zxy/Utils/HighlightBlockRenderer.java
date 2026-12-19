@@ -116,7 +116,7 @@ public class HighlightBlockRenderer implements IRenderer {
                         //#endif
                 );
                 //#else
-                RenderContext ctx = new RenderContext(() -> threadName ,MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH,0);
+//$ RenderContext ctx = new RenderContext(() -> threadName ,MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH,0);
                 //#endif
                 //#endif
             BufferBuilder buffer = ctx.getBuilder();
