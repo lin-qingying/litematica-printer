@@ -30,7 +30,9 @@ import red.jackf.chesttracker.impl.memory.MemoryBankImpl;
 import red.jackf.chesttracker.impl.memory.metadata.Metadata;
 import red.jackf.chesttracker.impl.storage.ConnectionSettings;
 import red.jackf.chesttracker.impl.storage.Storage;
+//#if MC < 260100
 import red.jackf.jackfredlib.client.api.gps.Coordinate;
+//#endif
 import red.jackf.whereisit.api.SearchRequest;
 import red.jackf.whereisit.api.search.ConnectedBlocksGrabber;
 
@@ -124,33 +126,59 @@ public class MemoryUtils {
             save(sc , memoryBank);
         Printer.printerMemorySync = false;
     }
+    //#if MC >= 260100
+    private static Optional<?> getCurrentCoordinate() {
+        try {
+            Class<?> coordinateType = Class.forName("red.jackf.jackfredlib.client.api.gps.Coordinate");
+            Object current = coordinateType.getMethod("getCurrent").invoke(null);
+            return current instanceof Optional ? (Optional<?>) current : Optional.empty();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return Optional.empty();
+        }
+    }
+
+    private static String coordinateValue(Object coordinate, String methodName) {
+        try {
+            return (String) coordinate.getClass().getMethod(methodName).invoke(coordinate);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Unable to read JackFredLib coordinate " + methodName, e);
+        }
+    }
+    //#endif
+
     public static void createPrinterMemory(){
+        //#if MC >= 260100
+        Optional<?> current = getCurrentCoordinate();
+        //#else
         Optional<Coordinate> current = Coordinate.getCurrent();
+        //#endif
         if (current.isPresent()) {
+            //#if MC >= 260100
+            Object coordinate = current.get();
+            String coordinateId = coordinateValue(coordinate, "id");
+            String coordinateName = coordinateValue(coordinate, "userFriendlyName");
+            //#else
             Coordinate coordinate = current.get();
-            String s1 = coordinate.id() + "-printer";
+            String coordinateId = coordinate.id();
+            String coordinateName = coordinate.userFriendlyName();
+            //#endif
+            String s1 = coordinateId + "-printer";
 
             ConnectionSettings orCreate = ConnectionSettings.getOrCreate(s1);
             String s = orCreate.memoryBankIdOverride().orElse(s1);
 
             unLoad();
             PRINTER_MEMORY = Storage.load(s).orElseGet(() -> {
-                var bank = new MemoryBankImpl(Metadata.blankWithName(coordinate.userFriendlyName() + "-printer"), new HashMap<>());
+                var bank = new MemoryBankImpl(Metadata.blankWithName(coordinateName + "-printer"), new HashMap<>());
                 bank.setId(s1);
                 return bank;
             });
             if(printerMetadata != null){
                 PRINTER_MEMORY.setMetadata(printerMetadata);
             }
-//            Metadata metadata = PRINTER_MEMORY.getMetadata();
-//            SearchSettings searchSettings = metadata.getSearchSettings();
-//            searchSettings.searchRange = Integer.MAX_VALUE;
-//            searchSettings.itemListRange = Integer.MAX_VALUE;
-//            metadata.getIntegritySettings().memoryLifetime = NEVER;
             save();
         }
     }
-
     public static void unLoad() {
         if (PRINTER_MEMORY != null) {
             if (MemoryBankAccessImpl.INSTANCE.getLoadedInternal().isPresent() && MemoryBankAccessImpl.INSTANCE.getLoadedInternal().get().equals(PRINTER_MEMORY)) {
