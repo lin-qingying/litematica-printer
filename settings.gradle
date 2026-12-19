@@ -60,6 +60,7 @@ def versions = Arrays.asList(
         "26.1",
         "26.2",
         "26.3",
+        "26.4",
 )
 
 for (String version : versions) {
